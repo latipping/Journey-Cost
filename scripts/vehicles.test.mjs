@@ -50,3 +50,22 @@ test('saved journeys restore after reload, refresh fuel and reuse distance; can 
  e.get('saveJourney').onclick();assert.equal(JSON.parse(storage.get('jc-journeys')).length,1);
  e.get('savedJourneys').children[0].children[1].onclick();assert.equal(JSON.parse(storage.get('jc-journeys')).length,0);
 });
+
+test('manually entered pump prices recalculate immediately, survive reopening, and can return to UK average',async()=>{
+ const storage=new Map(),prices={petrol:140,diesel:160};let app=start(storage,prices),e=app.elements;
+ function add(name,fuel,mpg){e.get('newCar').onclick();e.get('carName').value=name;e.get('carFuel').value=fuel;e.get('carMpg').value=mpg;e.get('carForm').onsubmit({preventDefault(){}})}
+ add('Diesel','B7_STANDARD',50);await flush();
+ e.get('origin').value='Coventry';e.get('destination').value='Loughborough';e.get('manualMiles').value='100';e.get('manualMiles').oninput();
+ e.get('price').value='150';e.get('price').oninput();
+ assert.equal(e.get('total').textContent,'£13.64');assert.match(e.get('fuelSource').textContent,/Manual pump price/);
+ e.get('saveJourney').onclick();
+ add('Petrol','E10',40);await flush();assert.equal(e.get('price').value,'140');
+ e.get('price').value='130';e.get('price').oninput();assert.equal(e.get('total').textContent,'£14.77');
+ app=start(storage,prices);e=app.elements;await flush();assert.equal(e.get('price').value,'130');
+ e.get('savedJourneys').children[0].children[0].onclick();await flush();
+ assert.equal(e.get('price').value,'150');assert.equal(e.get('total').textContent,'£13.64');
+ assert.equal(JSON.parse(storage.get('jc-manual-fuel-prices')).E10,130);
+ prices.diesel=170;await e.get('refresh').onclick();assert.equal(e.get('price').value,'170');assert.equal(e.get('total').textContent,'£15.46');
+ assert.equal(JSON.parse(storage.get('jc-manual-fuel-prices')).B7_STANDARD,undefined);
+ e.get('price').value='';e.get('price').oninput();assert.equal(e.get('total').textContent,'—');
+});

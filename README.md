@@ -2,9 +2,9 @@
 
 UK round-trip fuel and parking calculator. Start by adding a vehicle name, optional registration, fuel type and real-world UK MPG. Add, edit, delete and switch vehicles; profiles and the selected vehicle are stored locally in the browser. No vehicle or registration is pre-populated.
 
-Save a journey after establishing its round-trip distance, then reopen it to restore its vehicle, distance and parking details and request the latest available daily fuel price. Saved journeys are stored on this browser only. Previously looked-up parking charges are not automatically re-verified; check the tariff for the next visit.
+Save a journey after establishing its round-trip distance, then reopen it to restore its vehicle, distance and parking details and request the latest available daily fuel price unless you have chosen a manual pump price. Saved journeys are stored on this browser only. Previously looked-up parking charges are not automatically re-verified; check the tariff for the next visit.
 
-Supports petrol (E10/E5) and diesel (B7 standard/premium), with daily UK average prices where available and manual pump-price entry. Uses separate outbound and return Google Routes API calls; a personal key may be entered in the app and is stored locally, then sent through the Worker only for routing. Use an API-restricted key, enable billing and apply quotas. Parking tariff search requires an optional server-side OpenAI key; otherwise enter a known charge. Estimates exclude tolls, wear and clean-air charges.
+Supports petrol (E10/E5) and diesel (B7 standard/premium), with daily UK average prices where available and manual pump-price entry. Enter the pump price in pence per litre directly under the vehicle selector; the cost updates immediately. Manual prices are remembered separately for each fuel type on this device, including when opening saved journeys, until you select “Use latest UK average”. Uses separate outbound and return Google Routes API calls; a personal key may be entered in the app and is stored locally, then sent through the Worker only for routing. Use an API-restricted key, enable billing and apply quotas. Parking tariff search requires an optional server-side OpenAI key; otherwise enter a known charge. Estimates exclude tolls, wear and clean-air charges.
 
 ## Run and deploy
 
