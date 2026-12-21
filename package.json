@@ -1,1 +1,2 @@
-{"name":"journey-cost","version":"0.1.0","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"npm run build && node --test scripts/*.test.mjs"}}
+{"name":"journey-cost","version":"0.1.2","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"npm run build && node --test scripts/*.test.mjs"}}
+

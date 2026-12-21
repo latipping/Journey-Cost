@@ -4,12 +4,12 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const html=await readFile(new URL('../worker/page.html',import.meta.url),'utf8');
 const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-function start(storage=new Map()){
+function start(storage=new Map(),prices={petrol:140,diesel:160}){
  const elements=new Map();let n=0;const calls=[];
  function el(){let v='';return {get value(){return v},set value(x){v=String(x)},textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},replaceChildren(){this.children=[]},append(v){this.children.push(v)},focus(){},addEventListener(){},scrollIntoView(){}}}
  for(const match of html.matchAll(/id="([^"]+)"/g))elements.set(match[1],el());
  elements.get('parkingMode').value='none';
- const context=vm.createContext({document:{getElementById:id=>elements.get(id),createElement:el},localStorage:{getItem:key=>storage.get(key)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:{randomUUID:()=>String(++n+storage.size*100)},confirm:()=>true,Intl,Date,URL,console,fetch:async path=>{calls.push(path);return {ok:true,json:async()=>path==='/api/config'?{}:{price:path.includes('E10')?140:160,date:'2026-12-20'}}}});
+ const context=vm.createContext({document:{getElementById:id=>elements.get(id),createElement:el},localStorage:{getItem:key=>storage.get(key)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:{randomUUID:()=>String(++n+storage.size*100)},confirm:()=>true,Intl,Date,URL,console,fetch:async path=>{calls.push(path);return {ok:true,json:async()=>path==='/api/config'?{}:{price:path.includes('E10')?prices.petrol:prices.diesel,date:'2026-12-20'}}}});
  vm.runInContext(code,context);
  return {elements,calls,context,storage};
 }
@@ -32,4 +32,21 @@ test('add, switch, edit, persist and delete vehicle profiles; calculate correspo
  const loaded=start(storage);await flush();assert.equal(loaded.elements.get('vehicle').value,cars[0].id);
  loaded.elements.get('editCar').onclick();loaded.elements.get('deleteCar').onclick();await flush();
  assert.equal(JSON.parse(storage.get('jc-cars')).length,1);assert.equal(loaded.elements.get('vehicle').value,cars[1].id);
+});
+
+
+test('saved journeys restore after reload, refresh fuel and reuse distance; can be updated or removed',async()=>{
+ const storage=new Map(),prices={petrol:140,diesel:160};
+ let app=start(storage,prices),e=app.elements;
+ e.get('newCar').onclick();e.get('carName').value='Diesel car';e.get('carFuel').value='B7_STANDARD';e.get('carMpg').value='50';e.get('carForm').onsubmit({preventDefault(){}});await flush();
+ e.get('origin').value='Coventry';e.get('destination').value='Loughborough';e.get('manualMiles').value='100';e.get('manualMiles').oninput();
+ e.get('parkingMode').value='manual';e.get('parkingCost').value='5';e.get('parkingCost').oninput();
+ e.get('journeyName').value='Work';assert.equal(e.get('saveJourney').disabled,false);
+ e.get('saveJourney').onclick();const saved=JSON.parse(storage.get('jc-journeys'));assert.equal(saved[0].name,'Work');assert.equal(saved[0].miles,100);assert.equal(saved[0].parkingCost,5);assert.equal(saved[0].price,undefined);
+ app=start(storage,prices);e=app.elements;await flush();prices.diesel=180;
+ e.get('savedJourneys').children[0].children[0].onclick();await flush();
+ assert.equal(e.get('origin').value,'Coventry');assert.equal(e.get('destination').value,'Loughborough');assert.equal(e.get('miles').textContent,'100.0 mi');assert.equal(e.get('parkingCost').value,'5');
+ assert.equal(e.get('total').textContent,'£21.37');assert.ok(app.calls.includes('/api/fuel?type=B7_STANDARD&fresh=1'));assert.ok(!app.calls.includes('/api/route'));
+ e.get('saveJourney').onclick();assert.equal(JSON.parse(storage.get('jc-journeys')).length,1);
+ e.get('savedJourneys').children[0].children[1].onclick();assert.equal(JSON.parse(storage.get('jc-journeys')).length,0);
 });

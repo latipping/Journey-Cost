@@ -29,8 +29,8 @@
         }catch{}
       }
       throw Error('Daily fuel data unavailable. Enter a pump price manually.');
-    })().catch(error=>{csvPromise=null;throw error});
-    try{return parseFuel(await csvPromise,type)}catch(e){csvPromise=null;throw e}
+    })().finally(()=>{csvPromise=null});
+    return parseFuel(await csvPromise,type);
   }
   function loadMaps(key){
     if(!key)throw Error('Add your Google Maps browser API key in Live service setup, or enter round-trip miles manually.');
@@ -71,3 +71,4 @@
     throw Error('This service requires the optional Worker backend.');
   };
 })(window);
+

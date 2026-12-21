@@ -9,3 +9,7 @@
 ## 0.1.1
 - Adds a GitHub Pages-compatible root entry point, generated from the shared vehicle and journey UI.
 - Pages uses Google Maps JavaScript Routes and public fuel CSVs directly; parking tariffs are manually entered with a search link. Worker deployment retains automatic parking lookup.
+
+## 0.1.2
+- Save named journeys locally, including the route distance, vehicle and parking details. Reopen a journey to refresh the fuel price without another routing request; delete saved journeys when no longer needed.
+- GitHub Pages refresh now downloads updated daily fuel data instead of retaining the first download indefinitely.
