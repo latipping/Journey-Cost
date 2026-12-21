@@ -12,3 +12,9 @@ Supports petrol (E10/E5) and diesel (B7 standard/premium), with daily UK average
 - Before public deployment, configure appropriate access controls/rate limits for any server-funded APIs. A server key is not necessary for personal Google routing when using the user's own key.
 
 Fuel averages: Fuel Tracker UK, using UK Government Fuel Finder data. Actual pump prices may differ.
+
+## GitHub Pages
+
+This repository also contains a generated root `index.html` and `pages-runtime.js`, for GitHub Pages publishing from the main branch, root directory. No build settings or server secrets are needed on Pages. After changes to the shared HTML, run `npm run build` and commit the regenerated root HTML.
+
+For automatic routes on Pages, enable **Maps JavaScript API** and **Routes API** (billing required). Create a browser key restricted to your website (e.g. `https://latipping.github.io/*` for this project) and those APIs. Enter the key into the app on your device. The browser version calls Google directly and looks up fuel data from a public CSV. It supports manual parking tariffs and links to search for car park charges; automatic parking tariff search remains a Worker-only feature because Pages cannot protect server API secrets.
