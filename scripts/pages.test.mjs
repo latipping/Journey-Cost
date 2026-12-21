@@ -24,3 +24,13 @@ test('static Pages build has entry point and direct browser fuel and route adapt
  assert.equal((await window.journeyPagesRequest('/api/fuel?type=B7_STANDARD')).price,150.3);
  await assert.rejects(()=>window.journeyPagesRequest('/api/parking',{}),/Worker backend/);
 });
+
+
+test('fuel adapter downloads current data again after an earlier request',async()=>{
+ let price=140,downloads=0;
+ const window={};vm.runInNewContext(runtime,{window,URL,URLSearchParams,AbortSignal,fetch:async()=>{downloads++;return {ok:true,text:async()=>'date,fuel_type,average_price_pence_per_litre\n2026-12-20,E10,'+price}}});
+ assert.equal((await window.journeyPagesRequest('/api/fuel?type=E10')).price,140);
+ price=155;
+ assert.equal((await window.journeyPagesRequest('/api/fuel?type=E10&fresh=1')).price,155);
+ assert.equal(downloads,2);
+});
