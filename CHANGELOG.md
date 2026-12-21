@@ -17,3 +17,8 @@
 
 ## 0.1.3
 - Displays the release version in the app footer on both GitHub Pages and Cloudflare Workers, generated from package.json.
+
+## 0.2.0
+- Separates Journey, Vehicles, Library and Settings into four screens with a floating, accessible icon navigation bar.
+- Adds vehicle selection cards and a dedicated saved-journey library; selecting a saved journey opens the calculator with updated pricing.
+- Adds an original route-and-pound icon, favicon, Apple touch icon and installable web app manifest for both deployments.

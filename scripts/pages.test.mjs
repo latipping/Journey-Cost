@@ -47,3 +47,15 @@ test('Pages and Worker both display the package release version',async()=>{
  const changelog=await readFile('CHANGELOG.md','utf8');
  assert.ok(changelog.split('\n').includes('## '+version));
 });
+
+test('app icon and manifest work on Pages and Worker',async()=>{
+ const html=await readFile('index.html','utf8');
+ assert.match(html,/rel="apple-touch-icon" href=".\/icons\/icon-180.png"/);
+ const manifest=JSON.parse(await readFile('manifest.webmanifest','utf8'));
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'./');
+ const {default:worker}=await import('../dist/index.js');
+ for(const file of ['manifest.webmanifest','app-icon.svg','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png']){
+  const expected=await readFile(file);const response=await worker.fetch(new Request('https://example.test/'+file),{});
+  assert.equal(response.status,200);assert.deepEqual(Buffer.from(await response.arrayBuffer()),expected);
+ }
+});
