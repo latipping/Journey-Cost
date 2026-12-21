@@ -1,6 +1,6 @@
 # Journey Cost
 
-UK round-trip fuel and parking calculator. Start by adding a vehicle name, optional registration, fuel type and real-world UK MPG. Add, edit, delete and switch vehicles; profiles and the selected vehicle are stored locally in the browser. No vehicle or registration is pre-populated.
+UK round-trip fuel and parking calculator. Use the floating navigation to move between Journey, Vehicles, Library and Settings. The app icon is available as a favicon and when adding the site to a home screen. Start by adding a vehicle name, optional registration, fuel type and real-world UK MPG. Add, edit, delete and switch vehicles; profiles and the selected vehicle are stored locally in the browser. No vehicle or registration is pre-populated.
 
 Save a journey after establishing its round-trip distance, then reopen it to restore its vehicle, distance and parking details and request the latest available daily fuel price unless you have chosen a manual pump price. Saved journeys are stored on this browser only. Previously looked-up parking charges are not automatically re-verified; check the tariff for the next visit.
 

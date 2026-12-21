@@ -6,7 +6,7 @@ const html=await readFile(new URL('../worker/page.html',import.meta.url),'utf8')
 const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function start(storage=new Map(),prices={petrol:140,diesel:160}){
  const elements=new Map();let n=0;const calls=[];
- function el(){let v='';return {get value(){return v},set value(x){v=String(x)},textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},replaceChildren(){this.children=[]},append(v){this.children.push(v)},focus(){},addEventListener(){},scrollIntoView(){}}}
+ function el(){let v='';const classes=new Set();return {attributes:{},setAttribute(k,v){this.attributes[k]=v},get value(){return v},set value(x){v=String(x)},textContent:'',children:[],classList:{toggle(c,force){const on=force===undefined?!classes.has(c):force;if(on)classes.add(c);else classes.delete(c);return on},add(c){classes.add(c)},remove(c){classes.delete(c)},contains(c){return classes.has(c)}},replaceChildren(){this.children=[]},append(v){this.children.push(v)},focus(){},addEventListener(){},scrollIntoView(){}}}
  for(const match of html.matchAll(/id="([^"]+)"/g))elements.set(match[1],el());
  elements.get('parkingMode').value='none';
  const context=vm.createContext({document:{getElementById:id=>elements.get(id),createElement:el},localStorage:{getItem:key=>storage.get(key)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},crypto:{randomUUID:()=>String(++n+storage.size*100)},confirm:()=>true,Intl,Date,URL,console,fetch:async path=>{calls.push(path);return {ok:true,json:async()=>path==='/api/config'?{}:{price:path.includes('E10')?prices.petrol:prices.diesel,date:'2026-12-20'}}}});
@@ -68,4 +68,17 @@ test('manually entered pump prices recalculate immediately, survive reopening, a
  prices.diesel=170;await e.get('refresh').onclick();assert.equal(e.get('price').value,'170');assert.equal(e.get('total').textContent,'£15.46');
  assert.equal(JSON.parse(storage.get('jc-manual-fuel-prices')).B7_STANDARD,undefined);
  e.get('price').value='';e.get('price').oninput();assert.equal(e.get('total').textContent,'—');
+});
+
+test('four navigation screens preserve working journey and library opens the journey view',async()=>{
+ const {elements:e}=start();const view=name=>!e.get('screen-'+name).classList.contains('hidden');
+ assert.equal(view('vehicles'),true);
+ e.get('carName').value='Test vehicle';e.get('carFuel').value='E10';e.get('carMpg').value='40';e.get('carForm').onsubmit({preventDefault(){}});await flush();
+ e.get('vehicleJourney').onclick();assert.equal(view('journey'),true);assert.equal(view('vehicles'),false);
+ e.get('origin').value='Home';e.get('destination').value='Work';e.get('manualMiles').value='40';e.get('manualMiles').oninput();e.get('saveJourney').onclick();
+ e.get('nav-library').onclick();assert.equal(view('library'),true);assert.equal(view('journey'),false);assert.equal(e.get('nav-library').attributes['aria-current'],'page');
+ e.get('nav-settings').onclick();assert.equal(view('settings'),true);assert.equal(view('library'),false);
+ e.get('nav-vehicles').onclick();assert.equal(view('vehicles'),true);assert.equal(e.get('vehicleList').children.length,1);
+ e.get('nav-library').onclick();e.get('savedJourneys').children[0].children[0].onclick();await flush();
+ assert.equal(view('journey'),true);assert.equal(view('library'),false);assert.equal(e.get('destination').value,'Work');assert.equal(e.get('miles').textContent,'40.0 mi');
 });
