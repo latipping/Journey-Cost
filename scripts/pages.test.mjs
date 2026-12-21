@@ -34,3 +34,16 @@ test('fuel adapter downloads current data again after an earlier request',async(
  assert.equal((await window.journeyPagesRequest('/api/fuel?type=E10&fresh=1')).price,155);
  assert.equal(downloads,2);
 });
+
+test('Pages and Worker both display the package release version',async()=>{
+ const {version}=JSON.parse(await readFile('package.json','utf8'));
+ const staticHtml=await readFile('index.html','utf8');
+ const {default:worker}=await import('../dist/index.js');
+ const workerHtml=await (await worker.fetch(new Request('https://example.test/'),{})).text();
+ for(const html of [staticHtml,workerHtml]){
+  assert.ok(html.includes('<span id="appVersion">v'+version+'</span>'));
+  assert.ok(!html.includes('__APP_VERSION__'));
+ }
+ const changelog=await readFile('CHANGELOG.md','utf8');
+ assert.ok(changelog.split('\n').includes('## '+version));
+});

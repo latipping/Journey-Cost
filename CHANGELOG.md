@@ -14,3 +14,6 @@
 - Save named journeys locally, including the route distance, vehicle and parking details. Reopen a journey to refresh the fuel price without another routing request; delete saved journeys when no longer needed.
 - GitHub Pages refresh now downloads updated daily fuel data instead of retaining the first download indefinitely.
 - Places the editable pump price next to the vehicle selector; manual prices update costs immediately and are remembered separately for each fuel type until the UK average is selected.
+
+## 0.1.3
+- Displays the release version in the app footer on both GitHub Pages and Cloudflare Workers, generated from package.json.
