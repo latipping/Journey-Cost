@@ -15,6 +15,10 @@ Supports petrol (E10/E5) and diesel (B7 standard/premium), with daily UK average
 
 Fuel averages: Fuel Tracker UK, using UK Government Fuel Finder data. Actual pump prices may differ.
 
+## Release versions
+
+The version is shown in the app footer and is generated from the `version` field in `package.json`. Increment the version for each release (patch for fixes and small improvements, minor for substantial backward-compatible features, major for breaking changes). Add the matching section to `CHANGELOG.md`, run `npm test`, and commit the regenerated `index.html` in the release pull request. Both Pages and the Worker use the same version.
+
 ## GitHub Pages
 
 This repository also contains a generated root `index.html` and `pages-runtime.js`, for GitHub Pages publishing from the main branch, root directory. No build settings or server secrets are needed on Pages. After changes to the shared HTML, run `npm run build` and commit the regenerated root HTML.
