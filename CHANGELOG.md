@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- Keep bottom navigation visible when iPhone browser controls change the available screen height.
+
 ## 0.2.1
 - Use Refresh now beside the version number to check for updates. Open the new release after saving any changes.
 
